@@ -1,0 +1,33 @@
+name: Publish macOS app
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/release.yml'
+permissions:
+  contents: write
+concurrency:
+  group: publish-macos
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, sign and test
+        run: |
+          test "$(uname -m)" = arm64
+          ./build.sh
+      - name: Publish downloadable app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" NotchNook.zip --clobber
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release create "$TAG" NotchNook.zip --target "$GITHUB_SHA" --title "Notch Harbor $VERSION" --notes "Download NotchNook.zip, extract it, and move NotchNook.app to ~/Applications. Requires Apple Silicon and macOS 13+. Locally signed, without Apple notarization. See README for installation, permissions and usage." --latest
+          fi
