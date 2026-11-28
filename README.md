@@ -121,10 +121,12 @@ Click the arrow on a card to open the macOS sharing picker. Available services d
 ### Convert images
 
 1. Open **File Converter** beside the Files tab.
-2. Add an image with **+**, or use an image already on the shelf.
+2. Click **Choose Image…** to select an image directly from your Mac, or use **From shelf**.
 3. Choose the source image and the output format.
 4. Click **Convert**.
-5. Drag the result out, choose **Save a Copy**, or choose **Move**.
+5. Drag the result out, choose **Save a Copy**, or choose **Save to Folder…**.
+
+The three numbered steps guide you through choosing an image, selecting output, and saving the result. External file drags are routed to the native tray destination across the expanded panel, including over file cards and controls.
 
 The converter offers the output formats supported by macOS on your machine, drawn from PNG, JPEG, HEIC, TIFF, BMP, and GIF. It runs locally and saves a separate converted file on the shelf.
 

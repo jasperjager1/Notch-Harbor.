@@ -10,6 +10,7 @@ final class HarborState: ObservableObject {
         set { presentation = newValue ? .expanded : .hidden }
     }
     @Published var targeted = false
+    var externalDragActive = false
     @Published var topInset: CGFloat = 34
     @Published var expandedWidth: CGFloat = 640
     @Published var collapsedWidth: CGFloat = 210
@@ -308,6 +309,15 @@ final class DropHost: NSHostingView<HarborView> {
         registerForDraggedTypes(ShelfTransfer.dragTypes)
     }
     @available(*, unavailable) required init(coder: NSCoder) { fatalError() }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        registerForDraggedTypes(ShelfTransfer.dragTypes)
+    }
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        // Route external drags to the native destination instead of card controls.
+        if state.externalDragActive && bounds.contains(point) { return self }
+        return super.hitTest(point)
+    }
     static func fileURLs(on pasteboard: NSPasteboard) -> [URL] { ShelfTransfer.fileURLs(on: pasteboard) }
 
     private func canAccept(_ sender: NSDraggingInfo) -> Bool {

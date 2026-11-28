@@ -157,7 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             state.presentation = next
             if next.isVisible { panel.orderFrontRegardless() }
         }
-        panel.ignoresMouseEvents = !state.presentation.isVisible || !pointerIsInside(NSEvent.mouseLocation)
+        panel.ignoresMouseEvents = !state.presentation.isVisible || (!state.externalDragActive && !pointerIsInside(NSEvent.mouseLocation))
     }
     func pointerIsInside(_ point: NSPoint) -> Bool {
         notchContains(state.interactionRect(in: panel.frame), point)
@@ -169,6 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let leftPressed = NSEvent.pressedMouseButtons & 1 != 0
         if !leftPressed { idleDragChangeCount = dragBoard.changeCount }
         let draggingFile = leftPressed && dragBoard.changeCount != idleDragChangeCount && ShelfTransfer.canRead(dragBoard)
+        state.externalDragActive = draggingFile
         if draggingFile, !shelf.busy, !state.expanded, NSApp.modalWindow == nil,
            pointerIsInside(NSEvent.mouseLocation) {
             state.expandForDrop?()
